@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pritom Kumar Sen Anom | ICT Student and Competitive Programmer</title>
-  <meta name="description" content="Pritom Kumar Sen Anom is an ICT undergraduate at MBSTU, Bangladesh. Competitive programmer on Codeforces, building projects in Java and C, and exploring AI and software engineering." />
+  <title>Pritom Kumar Sen Anom | Aspiring Java Backend Developer</title>
+  <meta name="description" content="ICT undergraduate at MBSTU, Bangladesh. Building Java projects, learning Spring Boot and solving problems on Codeforces. Open to internships and jobs." />
   <meta name="author" content="Pritom Kumar Sen Anom" />
   <meta name="theme-color" content="#0f766e" />
   <link rel="canonical" href="https://anom-27.github.io/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://anom-27.github.io/" />
-  <meta property="og:title" content="Pritom Kumar Sen Anom | ICT Student and Competitive Programmer" />
-  <meta property="og:description" content="ICT undergraduate at MBSTU. Competitive programmer on Codeforces, building projects in Java and C, exploring AI and software engineering." />
+  <meta property="og:title" content="Pritom Kumar Sen Anom | Aspiring Java Backend Developer" />
+  <meta property="og:description" content="ICT undergraduate at MBSTU, Bangladesh. Building Java projects, learning Spring Boot and solving problems on Codeforces. Open to internships and jobs." />
   <meta property="og:image" content="https://anom-27.github.io/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -33,6 +33,7 @@
     "url": "https://anom-27.github.io/",
     "image": "https://anom-27.github.io/profile.jpg",
     "jobTitle": "Undergraduate student",
+    "knowsAbout": ["Java", "Competitive programming", "Data structures and algorithms", "MySQL"],
     "affiliation": {
       "@type": "CollegeOrUniversity",
       "name": "Mawlana Bhashani Science and Technology University"
@@ -62,7 +63,7 @@
     <div class="container nav-wrap">
       <a class="brand" href="#home" aria-label="Go to home">Pritom Kumar Sen Anom</a>
 
-      <nav class="nav" id="nav">
+      <nav class="nav" id="nav" aria-label="Primary">
         <a href="#about">About</a>
         <a href="#education">Education</a>
         <a href="#skills">Skills</a>
@@ -71,11 +72,11 @@
         <a href="#contact">Contact</a>
       </nav>
 
-      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Dark mode" aria-pressed="true">
         <span class="theme-toggle__icon" aria-hidden="true">◐</span>
       </button>
 
-      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation">☰</button>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
     </div>
   </header>
 
@@ -83,17 +84,18 @@
     <section class="hero section">
       <div class="container hero-grid">
         <div class="hero-copy reveal">
-          <p class="eyebrow">Academic Portfolio</p>
+          <p class="eyebrow">Open to internships and jobs</p>
           <h1>Pritom Kumar Sen Anom</h1>
           <p class="lead">
-            ICT Undergraduate | Competitive Programmer | Problem Solver
+            Aspiring Java Backend Developer | Competitive Programmer
           </p>
           <p class="motto">
-            I turn hard problems into clean, working code. I solve on Codeforces, build projects in Java and C, and explore AI and software engineering at MBSTU.
+            ICT undergraduate at MBSTU building Java projects and learning Spring Boot. I solve problems on Codeforces and enjoy turning hard problems into clean, working code.
           </p>
 
-          <div class="hero-actions" id="resumeActions">
-            <a class="btn btn-primary" href="resume.pdf" download>Download Resume</a>
+          <div class="hero-actions">
+            <a class="btn btn-primary" id="resumeBtn" href="resume.pdf" download>Download Resume</a>
+            <a class="btn btn-secondary" href="#contact">Get in touch</a>
           </div>
 
           <div class="hero-stats">
@@ -103,7 +105,7 @@
             </div>
             <div class="stat-card">
               <span class="stat-label">Focus Areas</span>
-              <span class="stat-value">CP, Java, AI</span>
+              <span class="stat-value">Java, Backend, CP</span>
             </div>
             <div class="stat-card">
               <span class="stat-label">Expected graduation</span>
@@ -123,7 +125,7 @@
     <section class="section section-soft" id="about">
       <div class="container">
         <div class="section-heading reveal">
-          <p class="eyebrow">About Me</p>
+          <h2 class="eyebrow">About Me</h2>
         </div>
 
         <div class="two-col">
@@ -132,10 +134,13 @@
               I'm an undergraduate student in the Department of Information and Communication Technology (ICT) at Mawlana Bhashani Science and Technology University (MBSTU), Bangladesh. My session is 2023-2024 and I expect to graduate in 2028.
             </p>
             <p>
-              I'm a competitive programmer. I solve problems on Codeforces to sharpen my algorithmic thinking, and I enjoy turning a hard problem into clean, working code. Every unsolved problem is one correct approach away.
+              I build projects in Java: a Servlet and JSP quiz web app backed by MySQL, and a Swing desktop tool that analyzes Windows security logs. I'm now learning Spring Boot to build backend services and REST APIs.
             </p>
             <p>
-              Alongside contests, I build projects in Java and C and explore artificial intelligence and software engineering. My goal is to build a broad foundation now so I can specialize with confidence later.
+              I'm also a competitive programmer. I solve problems on Codeforces to sharpen my algorithmic thinking, and I won the ICT Intra-Department Junior Programming Contest (Series-2, Batch 21).
+            </p>
+            <p>
+              I'm looking for internship and job opportunities where I can grow as a software engineer and contribute to real backend projects.
             </p>
           </div>
 
@@ -144,15 +149,15 @@
             <ul class="clean-list">
               <li><strong>Solving on:</strong> Codeforces</li>
               <li><strong>Studying:</strong> Data Structures & Algorithms</li>
-              <li><strong>Exploring:</strong> Artificial Intelligence</li>
+              <li><strong>Learning:</strong> Spring Boot backend development</li>
             </ul>
 
             <h3>Interest Areas</h3>
             <div class="chips">
+              <span>Backend Development</span>
               <span>Competitive Programming</span>
-              <span>Artificial Intelligence</span>
               <span>Software Engineering</span>
-              <span>Intelligent Systems</span>
+              <span>Data Structures &amp; Algorithms</span>
             </div>
           </aside>
         </div>
@@ -162,7 +167,7 @@
     <section class="section" id="education">
       <div class="container">
         <div class="section-heading reveal">
-          <p class="eyebrow">Education</p>
+          <h2 class="eyebrow">Education</h2>
         </div>
 
         <div class="timeline card reveal">
@@ -204,7 +209,7 @@
     <section class="section section-soft" id="skills">
       <div class="container">
         <div class="section-heading reveal">
-          <p class="eyebrow">Skills</p>
+          <h2 class="eyebrow">Skills</h2>
         </div>
 
         <div class="skills-grid">
@@ -239,7 +244,7 @@
     <section class="section" id="projects">
       <div class="container">
         <div class="section-heading reveal">
-          <p class="eyebrow">Projects</p>
+          <h2 class="eyebrow">Projects</h2>
         </div>
 
         <div class="projects-grid">
@@ -279,18 +284,38 @@
             </div>
           </article>
         </div>
+
+        <p class="projects-more reveal">
+          <a href="https://github.com/Anom-27?tab=repositories" target="_blank" rel="noreferrer">See all repositories on GitHub ↗</a>
+        </p>
       </div>
     </section>
 
     <section class="section section-soft" id="achievements">
       <div class="container">
         <div class="section-heading reveal">
-          <p class="eyebrow">Achievements</p>
+          <h2 class="eyebrow">Achievements</h2>
         </div>
 
+        <ul class="highlights reveal" aria-label="Highlights">
+          <li>
+            <span class="hl-value">Champion</span>
+            <span class="hl-label">ICT Intra-Department Junior Programming Contest, Series-2</span>
+          </li>
+          <li>
+            <span class="hl-value" id="hlSolved">471+</span>
+            <span class="hl-label">problems solved on Codeforces</span>
+          </li>
+          <li>
+            <span class="hl-value">204 days</span>
+            <span class="hl-label">longest daily solving streak on Codeforces</span>
+          </li>
+        </ul>
+
         <h3 class="subheading reveal">Competitive Programming Profiles</h3>
+        <noscript><p class="cp-detail-footer">Live stats need JavaScript. Open the profiles directly on Codeforces and AtCoder.</p></noscript>
         <div class="cp-stack">
-          <a class="cp-detail-card reveal" href="https://codeforces.com/profile/Anom27" target="_blank" rel="noreferrer" data-cp="codeforces" data-handle="Anom27" data-solved-base="471">
+          <a class="cp-detail-card reveal" href="https://codeforces.com/profile/Anom27" target="_blank" rel="noreferrer" data-cp="codeforces" data-handle="Anom27" data-solved-base="471" data-solved-asof="Aug 2026">
             <div class="cp-detail-head">
               <span class="cp-detail-logo cp-logo-cf" aria-hidden="true">
                 <svg viewBox="0 0 83 68" fill="none">
@@ -334,6 +359,7 @@
                 </div>
               </div>
             </div>
+            <div class="cp-chart" data-field="chart" hidden></div>
             <p class="cp-detail-footer" data-field="updated">Loading live stats from Codeforces.</p>
           </a>
 
@@ -381,7 +407,7 @@
         <div class="achievement-grid">
           <article class="achievement-card reveal">
             <a class="achievement-img" href="certificate.jpg" target="_blank" rel="noreferrer">
-              <img src="certificate.jpg" width="1600" height="1198" alt="Certificate of Achievement - ICT Intra-Department Junior Programming Contest Series-2" loading="lazy" />
+              <img src="certificate-thumb.jpg" width="760" height="569" alt="Certificate of Achievement - ICT Intra-Department Junior Programming Contest Series-2" loading="lazy" />
             </a>
             <div class="achievement-body">
               <p class="achievement-tag">Certificate</p>
@@ -392,7 +418,7 @@
 
           <article class="achievement-card reveal">
             <a class="achievement-img" href="crest.jpg" target="_blank" rel="noreferrer">
-              <img src="crest.jpg" width="1198" height="1600" alt="Champion Crest - Intra-Department Junior Programming Contest Series-2" loading="lazy" />
+              <img src="crest-thumb.jpg" width="479" height="640" alt="Champion Crest - Intra-Department Junior Programming Contest Series-2" loading="lazy" />
             </a>
             <div class="achievement-body">
               <p class="achievement-tag">Crest</p>
@@ -403,7 +429,7 @@
 
           <article class="achievement-card reveal">
             <a class="achievement-img" href="participation.jpg" target="_blank" rel="noreferrer">
-              <img src="participation.jpg" width="2048" height="1154" alt="Breaking Code 2.0 Programming Contest participation" loading="lazy" />
+              <img src="participation-thumb.jpg" width="760" height="428" alt="Breaking Code 2.0 Programming Contest participation" loading="lazy" />
             </a>
             <div class="achievement-body">
               <p class="achievement-tag">Participation</p>
@@ -418,8 +444,10 @@
     <section class="section" id="contact">
       <div class="container">
         <div class="section-heading reveal">
-          <p class="eyebrow">Contact</p>
+          <h2 class="eyebrow">Contact</h2>
         </div>
+
+        <p class="contact-lead reveal">I'm open to internships and job opportunities. Email is the fastest way to reach me.</p>
 
         <div class="contact-grid">
           <a class="contact-card reveal" href="mailto:sen809894@gmail.com">
@@ -471,6 +499,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <p>© <span id="year">2026</span> Pritom Kumar Sen Anom</p>
+      <p id="lastUpdated" hidden></p>
     </div>
   </footer>
 

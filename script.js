@@ -16,16 +16,28 @@ const toTop = document.getElementById("toTop");
 // ===============================
 
 // Default = Dark Mode
-const storedTheme = localStorage.getItem("theme");
-
-if (storedTheme) {
-    if (storedTheme === "dark") {
-        root.dataset.theme = "dark";
-    }
-} else {
-    // First visit
-    root.dataset.theme = "dark";
+let storedTheme = null;
+try {
+    storedTheme = localStorage.getItem("theme");
+} catch (e) {
+    // Storage can be blocked (some in-app browsers, private modes): fall back to dark.
 }
+
+if (storedTheme !== "light") root.dataset.theme = "dark";
+
+function syncThemeButton() {
+    themeToggle.setAttribute("aria-pressed", root.dataset.theme === "dark" ? "true" : "false");
+}
+
+function saveTheme(value) {
+    try {
+        localStorage.setItem("theme", value);
+    } catch (e) {
+        // Ignore: the theme still switches, it just won't be remembered.
+    }
+}
+
+syncThemeButton();
 
 // Toggle Theme
 themeToggle.addEventListener("click", () => {
@@ -33,14 +45,16 @@ themeToggle.addEventListener("click", () => {
     if (root.dataset.theme === "dark") {
 
         delete root.dataset.theme;
-        localStorage.setItem("theme", "light");
+        saveTheme("light");
 
     } else {
 
         root.dataset.theme = "dark";
-        localStorage.setItem("theme", "dark");
+        saveTheme("dark");
 
     }
+
+    syncThemeButton();
 
 });
 
@@ -48,9 +62,14 @@ themeToggle.addEventListener("click", () => {
 // MOBILE MENU
 // ===============================
 
+function setMenu(open) {
+    nav.classList.toggle("open", open);
+    menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
 menuToggle.addEventListener("click", () => {
 
-    nav.classList.toggle("open");
+    setMenu(!nav.classList.contains("open"));
 
 });
 
@@ -59,9 +78,19 @@ nav.querySelectorAll("a").forEach(link => {
 
     link.addEventListener("click", () => {
 
-        nav.classList.remove("open");
+        setMenu(false);
 
     });
+
+});
+
+// Escape closes the menu and returns focus to its button
+document.addEventListener("keydown", (e) => {
+
+    if (e.key === "Escape" && nav.classList.contains("open")) {
+        setMenu(false);
+        menuToggle.focus();
+    }
 
 });
 
@@ -149,11 +178,30 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 // Shown only when resume.pdf exists in the repo, so it can never be a dead link.
 // ===============================
 
-const resumeActions = document.getElementById("resumeActions");
-if (resumeActions) {
+const resumeBtn = document.getElementById("resumeBtn");
+if (resumeBtn) {
     fetch("resume.pdf", { method: "HEAD" })
-        .then((res) => { if (!res.ok) resumeActions.hidden = true; })
-        .catch(() => { resumeActions.hidden = true; });
+        .then((res) => { if (!res.ok) resumeBtn.hidden = true; })
+        .catch(() => { resumeBtn.hidden = true; });
+}
+
+// ===============================
+// LAST UPDATED
+// Date of the newest commit in this repo, read from the public GitHub API.
+// ===============================
+
+const lastUpdatedEl = document.getElementById("lastUpdated");
+if (lastUpdatedEl) {
+    fetch("https://api.github.com/repos/Anom-27/Anom-27.github.io/commits?per_page=1")
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error("github"))))
+        .then((commits) => {
+            const date = new Date(commits[0].commit.committer.date);
+            lastUpdatedEl.textContent = "Last updated " + date.toLocaleDateString("en-GB", {
+                day: "numeric", month: "short", year: "numeric"
+            });
+            lastUpdatedEl.hidden = false;
+        })
+        .catch(() => { /* rate-limited or offline: simply don't show it */ });
 }
 
 // ===============================
@@ -166,6 +214,7 @@ if (resumeActions) {
 //   2. the row is hidden, so the page never shows "N/A".
 
 const MISSING = [undefined, null, "", "N/A"];
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function fallbackKey(field) {
     return "fb" + field.charAt(0).toUpperCase() + field.slice(1);
@@ -198,27 +247,77 @@ function finishCard(card, platformName) {
 
     if (card.dataset.live === "1") {
         const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local time
-        el.textContent = "Updated: " + today + " · Keep solving, keep improving.";
+        const asOf = card.dataset.solvedAsof;
+        el.textContent = "Updated: " + today + " · " +
+            (asOf ? "Solved count as of " + asOf : "Keep solving, keep improving.");
     } else {
         el.textContent = "Open the " + platformName + " profile for the latest figures.";
     }
 }
 
-// The profile page reports "471 problems solved for all time", but the public
-// user.status API only exposes 401 of them — solves in private groups and gyms
-// are not returned. Keep the profile figure as a floor, and let the live count
-// take over once it climbs past it.
-function applySolvedBase(card, count) {
-    const base = Number(card.dataset.solvedBase);
-    return Number.isFinite(base) ? Math.max(base, count) : count;
+// Codeforces allows about one request every two seconds, so calls are spaced
+// out and a "call limit exceeded" answer is retried once.
+async function cfGet(url) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.status === "OK") return data.result;
+        if (!/limit/i.test(data.comment || "")) break;
+        await sleep(2100);
+    }
+    throw new Error("codeforces request failed");
+}
+
+// Rating over time. Plain SVG, no library. The y-axis runs from the lowest to the
+// highest rating (not from zero), and the caption states those numbers.
+function renderRatingChart(card, history) {
+    const box = card.querySelector('[data-field="chart"]');
+    if (!box || history.length < 2) return;
+
+    const ratings = history.map((h) => h.newRating);
+    const min = Math.min(...ratings);
+    const max = Math.max(...ratings);
+    const span = Math.max(max - min, 1);
+    const pad = 10; // percent kept free above and below the line
+
+    const pts = ratings.map((r, i) => [
+        (i / (ratings.length - 1)) * 100,
+        pad + ((max - r) / span) * (100 - 2 * pad)
+    ]);
+    const line = pts.map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2)).join(" ");
+    const [lastX, lastY] = pts[pts.length - 1];
+
+    const fmt = (seconds) => new Date(seconds * 1000).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+    const latest = ratings[ratings.length - 1];
+    const summary = "Codeforces rating over " + ratings.length + " contests: peak " + max +
+        ", lowest " + min + ", latest " + latest + ".";
+
+    box.innerHTML =
+        '<div class="cp-chart-plot" role="img" aria-label="' + summary + '">' +
+            '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+                '<line class="cp-chart-grid" x1="0" y1="' + pad + '" x2="100" y2="' + pad + '" vector-effect="non-scaling-stroke"/>' +
+                '<line class="cp-chart-grid" x1="0" y1="' + (100 - pad) + '" x2="100" y2="' + (100 - pad) + '" vector-effect="non-scaling-stroke"/>' +
+                '<polygon class="cp-chart-area" points="0,100 ' + line + ' 100,100"/>' +
+                '<polyline class="cp-chart-line" points="' + line + '" vector-effect="non-scaling-stroke"/>' +
+            '</svg>' +
+            '<span class="cp-chart-dot" style="left:' + lastX.toFixed(2) + '%;top:' + lastY.toFixed(2) + '%"></span>' +
+        '</div>' +
+        '<div class="cp-chart-axis"><span>' + fmt(history[0].ratingUpdateTimeSeconds) + '</span>' +
+        '<span>' + fmt(history[history.length - 1].ratingUpdateTimeSeconds) + '</span></div>' +
+        '<p class="cp-chart-caption">Rating over ' + ratings.length + ' contests: peak ' + max +
+        ', lowest ' + min + ', latest ' + latest + '.</p>';
+    box.hidden = false;
 }
 
 async function loadCodeforces(card, handle) {
+    // Solved count: the profile page shows more solves (private groups, gyms) than the
+    // public API returns, so the profile figure is typed into data-solved-base and its
+    // date into data-solved-asof. Update both when you want to refresh it.
+    const base = Number(card.dataset.solvedBase);
+    setStat(card, "solved", Number.isFinite(base) ? base : null, false);
+
     try {
-        const res = await fetch("https://codeforces.com/api/user.info?handles=" + encodeURIComponent(handle));
-        const data = await res.json();
-        if (data.status !== "OK") throw new Error("cf error");
-        const user = data.result[0];
+        const [user] = await cfGet("https://codeforces.com/api/user.info?handles=" + encodeURIComponent(handle));
         setStat(card, "rating", user.rating ?? "Unrated");
         setStat(card, "maxrating", user.maxRating);
         setStat(card, "friends", user.friendOfCount);
@@ -228,30 +327,14 @@ async function loadCodeforces(card, handle) {
         setStat(card, "friends", null);
     }
 
-    try {
-        const res = await fetch("https://codeforces.com/api/user.rating?handle=" + encodeURIComponent(handle));
-        const data = await res.json();
-        if (data.status !== "OK") throw new Error("cf rating error");
-        setStat(card, "contests", data.result.length);
-    } catch (err) {
-        setStat(card, "contests", null);
-    }
+    await sleep(2100); // stay under the API's one-request-per-two-seconds limit
 
     try {
-        const res = await fetch("https://codeforces.com/api/user.status?handle=" + encodeURIComponent(handle));
-        const data = await res.json();
-        if (data.status !== "OK") throw new Error("cf status error");
-        const solved = new Set();
-        data.result.forEach((sub) => {
-            if (sub.verdict !== "OK") return;
-            const p = sub.problem;
-            solved.add((p.contestId ?? p.problemsetName ?? "?") + "-" + p.index);
-        });
-        setStat(card, "solved", applySolvedBase(card, solved.size));
+        const history = await cfGet("https://codeforces.com/api/user.rating?handle=" + encodeURIComponent(handle));
+        setStat(card, "contests", history.length);
+        renderRatingChart(card, history);
     } catch (err) {
-        // API unreachable: show the profile figure, but don't claim it is live.
-        const base = Number(card.dataset.solvedBase);
-        setStat(card, "solved", Number.isFinite(base) ? base : null, false);
+        setStat(card, "contests", null);
     }
 
     finishCard(card, "Codeforces");
@@ -290,6 +373,14 @@ document.querySelectorAll(".cp-detail-card").forEach((card) => {
     if (platform === "codeforces") loadCodeforces(card, handle);
     if (platform === "atcoder") loadAtcoder(card, handle);
 });
+
+// Highlights strip reads the same solved figure as the Codeforces card.
+const hlSolved = document.getElementById("hlSolved");
+const cfCard = document.querySelector('[data-cp="codeforces"]');
+if (hlSolved && cfCard) {
+    const base = Number(cfCard.dataset.solvedBase);
+    if (Number.isFinite(base)) hlSolved.textContent = base + "+";
+}
 
 // ===============================
 // END
